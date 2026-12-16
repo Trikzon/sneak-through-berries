@@ -1,0 +1,14 @@
+{
+    "schemaVersion": 1,
+    "id": "sneak-through-berries-test",
+    "version": "1.0.0",
+    "environment": "*",
+    "entrypoints": {
+        "fabric-gametest": [
+            "com.diontryban.sneak_through_berries.test.BerryServerTest"
+        ],
+        "fabric-client-gametest": [
+            "com.diontryban.sneak_through_berries.test.BerryClientTest"
+        ]
+    }
+}
