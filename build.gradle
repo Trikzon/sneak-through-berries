@@ -1,4 +1,61 @@
 plugins {
-    id 'fabric-loom' version '1.10-SNAPSHOT' apply false
-    id 'net.neoforged.moddev' version '2.0.89' apply false
+    id 'net.fabricmc.fabric-loom' version "${loom_version}"
+    id 'maven-publish'
+}
+
+base { archivesName = 'sneak_through_berries-fabric' }
+
+sourceSets.main {
+    java.srcDirs = ['common/src/main/java', 'fabric/src/main/java']
+    resources.srcDirs = ['common/src/main/resources', 'fabric/src/main/resources']
+}
+
+fabricApi {
+    configureTests {
+        createSourceSet = true
+        modId = 'sneak-through-berries-test'
+        enableGameTests = true
+        enableClientGameTests = true
+        eula = true
+    }
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${project.minecraft_version}"
+    implementation "net.fabricmc:fabric-loader:${project.fabric_loader_version}"
+    implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
+}
+
+processResources {
+    def props = ['mod_id', 'version', 'mod_name', 'description', 'mod_author',
+                 'license', 'minecraft_version', 'java_version', 'fabric_loader_version']
+            .collectEntries { [(it): project.property(it)] }
+    inputs.properties(props)
+    filesMatching(['fabric.mod.json', '*.mixins.json']) { expand props }
+}
+
+tasks.withType(JavaCompile).configureEach { options.release = 25 }
+java {
+    withSourcesJar()
+    sourceCompatibility = JavaVersion.VERSION_25
+    targetCompatibility = JavaVersion.VERSION_25
+}
+jar { from('LICENSE.md') }
+publishing {
+    repositories {
+        maven {
+            name = 'DionTryban'
+            url = 'https://maven.diontryban.com/releases'
+            credentials {
+                username = System.getenv('DIONTRYBAN_MAVEN_USER')
+                password = System.getenv('DIONTRYBAN_MAVEN_TOKEN')
+            }
+        }
+    }
+    publications {
+        mavenJava(MavenPublication) {
+            artifactId = base.archivesName.get()
+            from components.java
+        }
+    }
 }

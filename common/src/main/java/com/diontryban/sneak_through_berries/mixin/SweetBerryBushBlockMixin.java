@@ -46,6 +46,7 @@ public abstract class SweetBerryBushBlockMixin extends VegetationBlock implement
             BlockPos pos,
             Entity entity,
             InsideBlockEffectApplier insideBlockEffectApplier,
+            boolean isPrecise,
             CallbackInfo ci
     ) {
         if (entity.isSteppingCarefully() && entity instanceof LivingEntity) {
